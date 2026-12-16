@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استوديو التنبؤ بالسلاسل الزمنية | Time Series Forecasting Studio — المبرمج مرتضى</title>
+<meta name="description" content="تنبؤ حقيقي بالسلاسل الزمنية في المتصفح: 8 نماذج تتنافس باختبار خلفي، فترات ثقة، تفكيك موسمية، كشف شواذ. Real time-series forecasting in your browser by Programmer Mortada.">
+<style>
+:root{--bg:#070b1a;--bg2:#0d1430;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.13);
+--txt:#eef2ff;--mut:#9fb0d8;--acc:#38e1c6;--acc2:#7c6cff;--acc3:#ff5d8f;--warn:#ffb84d;--bad:#ff6b6b;--ok:#3ddc97;
+--r:18px;--sh:0 18px 44px rgba(0,0,0,.42)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;background:radial-gradient(1100px 600px at 85% -10%,#23307a 0%,transparent 55%),radial-gradient(900px 560px at 0% 110%,#0b3b4a 0%,transparent 55%),linear-gradient(160deg,var(--bg),var(--bg2));color:var(--txt);min-height:100vh;overflow-x:hidden}
+.wrap{max-width:1220px;margin:0 auto;padding:18px 16px 110px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:14px 4px 6px}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:62px;height:62px;border-radius:18px;background:linear-gradient(145deg,rgba(56,225,198,.22),rgba(124,108,255,.28));border:1px solid var(--line);display:grid;place-items:center;box-shadow:var(--sh);animation:float 5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.logo svg{width:42px;height:42px}
+.logo .ln{stroke-dasharray:120;stroke-dashoffset:120;animation:draw 2.6s ease forwards infinite alternate}
+@keyframes draw{to{stroke-dashoffset:0}}
+h1{font-size:clamp(22px,4.4vw,34px);line-height:1.25;background:linear-gradient(90deg,#fff,var(--acc) 55%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:14px;margin-top:3px;max-width:640px;line-height:1.7}
+.hbtns{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.credit{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700}
+.credit b{color:var(--acc)}
+button{font-family:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:600;transition:transform .18s,background .18s,box-shadow .18s}
+button:hover{transform:translateY(-2px);background:rgba(255,255,255,.15);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+button:active{transform:scale(.97)}
+button.primary{background:linear-gradient(120deg,var(--acc),var(--acc2));color:#06121f;border:none}
+button.small{padding:10px 14px;font-size:13px;border-radius:10px;min-height:40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;backdrop-filter:blur(14px);box-shadow:var(--sh);animation:rise .7s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.card h2{font-size:18px;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.card h2 .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(56,225,198,.25),rgba(124,108,255,.3));flex:none}
+.card h2 .ic svg{width:20px;height:20px}
+.card:hover h2 .ic svg,.card:focus-within h2 .ic svg{animation:wig .6s ease}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg) scale(1.12)}75%{transform:rotate(9deg) scale(1.12)}}
+.hint{color:var(--mut);font-size:13px;line-height:1.75;margin-bottom:12px}
+.dash{margin-top:16px;background:linear-gradient(150deg,rgba(56,225,198,.10),rgba(124,108,255,.13) 55%,rgba(255,93,143,.09));border:1px solid rgba(124,108,255,.4)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px;margin:14px 0}
+.kpi{background:rgba(6,10,28,.5);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative;overflow:hidden;transition:transform .2s}
+.kpi:hover{transform:translateY(-3px)}
+.kpi::after{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--acc),var(--acc2))}
+.kpi .lab{color:var(--mut);font-size:12px;font-weight:700;letter-spacing:.2px}
+.kpi .val{font-size:clamp(20px,3vw,27px);font-weight:800;margin-top:5px;font-variant-numeric:tabular-nums;word-break:break-word}
+.kpi .note{color:var(--mut);font-size:12px;margin-top:3px;line-height:1.6}
+.kpi .val.up{color:var(--ok)}.kpi .val.down{color:var(--bad)}
+canvas.chart{width:100%;height:340px;display:block;background:rgba(5,8,22,.55);border:1px solid var(--line);border-radius:14px;touch-action:pan-y}
+canvas.mini{height:130px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:3px;vertical-align:middle;margin-inline-end:6px}
+.controls{display:flex;gap:14px;flex-wrap:wrap;align-items:end;margin-top:14px}
+.ctl{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut);font-weight:700}
+.ctl input[type=range]{width:170px;accent-color:var(--acc)}
+.ctl select,.ctl input[type=number]{background:rgba(6,10,28,.65);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-family:inherit;font-size:16px;max-width:100%}
+.ctl .v{color:var(--acc);font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}canvas.chart{height:270px}canvas.mini{height:130px}}
+@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.kpi .val{font-size:19px}}
+textarea{width:100%;min-height:150px;font-size:16px;background:rgba(6,10,28,.65);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:Consolas,monospace;line-height:1.7;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+input[type=file]{display:none}
+.filelab{cursor:pointer;border:1px dashed rgba(56,225,198,.55);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:600;transition:background .18s}
+.filelab:hover{background:rgba(56,225,198,.12)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;text-align:start;border-bottom:1px solid rgba(255,255,255,.08);white-space:nowrap}
+th{color:var(--mut);font-size:12px}
+.tblwrap{overflow-x:auto}
+tr.best td{background:rgba(56,225,198,.12);font-weight:700}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11.5px;font-weight:800;background:linear-gradient(120deg,var(--acc),var(--acc2));color:#06121f}
+.badge.warn{background:var(--warn)}
+.bar{height:8px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--acc3),var(--warn),var(--acc));transition:width .8s cubic-bezier(.2,.9,.3,1)}
+.chk{display:flex;gap:7px;align-items:center;font-size:13px;cursor:pointer}
+.chk input{accent-color:var(--acc);width:22px;height:22px}
+.log{max-height:190px;overflow:auto;font-size:13px;line-height:1.9;color:var(--mut)}
+.log b{color:var(--acc);font-variant-numeric:tabular-nums}
+.empty{border:1.5px dashed rgba(255,255,255,.25);border-radius:14px;padding:26px;text-align:center;color:var(--mut);line-height:1.9}
+ol.steps{padding-inline-start:22px;line-height:2.05;font-size:14.5px;color:#dbe4ff}
+.pill{display:inline-block;max-width:100%;overflow-wrap:anywhere;background:rgba(56,225,198,.14);border:1px solid rgba(56,225,198,.4);color:var(--acc);border-radius:999px;padding:2px 11px;font-size:12px;font-weight:700;margin:2px}
+footer{text-align:center;color:var(--mut);font-size:13px;margin-top:26px;line-height:2}
+/* Sabouna */
+#sabBtn{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom,0px));inset-inline-end:22px;width:66px;height:66px;border-radius:50%;border:none;background:radial-gradient(circle at 32% 28%,#ff8fa3,#e51f3f 58%,#a30d27);box-shadow:0 14px 34px rgba(229,31,63,.5),inset 0 -8px 16px rgba(0,0,0,.28);z-index:60;display:grid;place-items:center;animation:bob 3.4s ease-in-out infinite;padding:0}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#sabBtn:hover{filter:brightness(1.12)}
+.eyes{display:flex;gap:13px}
+.eye{width:15px;height:19px;background:#fff;border-radius:50%;position:relative;overflow:hidden;animation:blink 4.6s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.pupil{position:absolute;width:7.5px;height:7.5px;background:#141414;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}
+#sabPanel{position:fixed;bottom:calc(100px + env(safe-area-inset-bottom,0px));visibility:hidden;inset-inline-end:22px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 130px));z-index:61;background:rgba(13,18,42,.97);border:1px solid rgba(255,93,143,.45);border-radius:20px;box-shadow:0 26px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden;opacity:0;pointer-events:none;transform:translateY(16px) scale(.97);transition:all .32s cubic-bezier(.2,.9,.3,1.25)}
+#sabPanel.open{opacity:1;pointer-events:auto;transform:none;visibility:visible}
+.sabHead{padding:14px 16px;background:linear-gradient(120deg,rgba(229,31,63,.35),rgba(124,108,255,.3));display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.sabHead small{display:block;font-weight:500;color:#ffd7de;font-size:12px;margin-top:2px}
+#sabMsgs{padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.8}
+.msg{max-width:88%;padding:10px 13px;border-radius:15px;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:rgba(255,255,255,.09);align-self:flex-start;border-start-start-radius:4px}
+.msg.me{background:linear-gradient(120deg,var(--acc),var(--acc2));color:#06121f;align-self:flex-end;border-start-end-radius:4px;font-weight:600}
+.msg.think{color:var(--mut)}
+.sug{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 10px}
+.sug button{font-size:12.5px;padding:9px 13px;border-radius:999px;min-height:38px}
+.sabIn{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.sabIn input{flex:1;background:rgba(6,10,28,.7);border:1px solid var(--line);border-radius:11px;color:var(--txt);padding:11px;font-family:inherit;font-size:16px;min-width:0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M6 38 L16 26 L24 31 L34 15 L42 19" stroke="#38e1c6" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" class="ln"/><path d="M34 15 L42 19 L43 9" stroke="#ff5d8f" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 4"/><circle cx="16" cy="26" r="3" fill="#7c6cff"/><circle cx="34" cy="15" r="3" fill="#ff5d8f"/></svg></div>
+    <div>
+      <h1 data-i18n="title"></h1>
+      <p class="sub" data-i18n="subtitle"></p>
+    </div>
+  </div>
+  <div class="hbtns">
+    <span class="credit">🔴 <b data-i18n="credit"></b></span>
+    <button id="langBtn" type="button">English</button>
+  </div>
+</header>
+
+<section class="card dash" aria-label="dashboard">
+  <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#38e1c6" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><span data-i18n="dash"></span></h2>
+  <p class="hint" data-i18n="dashHint"></p>
+  <div id="exBadge" style="display:none;margin-bottom:10px"><span class="badge warn" data-i18n="exBadge"></span></div>
+  <div class="kpis" id="kpis"></div>
+  <canvas id="mainChart" class="chart" role="img" aria-label="forecast chart"></canvas>
+  <div class="legend" id="legend"></div>
+  <div class="controls">
+    <label class="ctl"><span><span data-i18n="horizon"></span>: <span class="v" id="horizonV"></span></span>
+      <input type="range" id="horizon" min="1" max="60" value="12"></label>
+    <label class="ctl"><span data-i18n="season"></span>
+      <select id="season">
+        <option value="1" data-i18n="sNone"></option>
+        <option value="4" data-i18n="s4"></option>
+        <option value="7" data-i18n="s7"></option>
+        <option value="12" selected data-i18n="s12"></option>
+        <option value="24" data-i18n="s24"></option>
+        <option value="30" data-i18n="s30"></option>
+        <option value="52" data-i18n="s52"></option>
+      </select></label>
+    <label class="ctl"><span><span data-i18n="holdout"></span>: <span class="v" id="holdoutV"></span></span>
+      <input type="range" id="holdout" min="10" max="40" step="5" value="20"></label>
+    <label class="ctl"><span data-i18n="showModel"></span>
+      <select id="showModel"></select></label>
+    <button class="primary" id="runBtn" type="button" data-i18n="run"></button>
+  </div>
+</section>
+
+<div class="grid">
+  <section class="card">
+    <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#7c6cff" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></span><span data-i18n="dataT"></span></h2>
+    <p class="hint" data-i18n="dataHint"></p>
+    <textarea id="dataIn" spellcheck="false" aria-label="time series data" placeholder="2024-01, 1520&#10;2024-02, 1610&#10;2024-03, 1495"></textarea>
+    <div class="row">
+      <button class="primary small" id="loadBtn" type="button" data-i18n="load"></button>
+      <label class="filelab" for="fileIn" tabindex="0" role="button" id="fileLab">📂 <span data-i18n="upload"></span></label>
+      <input type="file" id="fileIn" accept=".csv,.txt,.tsv">
+      <button class="small" id="exBtn" type="button" data-i18n="example"></button>
+      <button class="small" id="clearBtn" type="button" data-i18n="clear"></button>
+    </div>
+    <div class="row">
+      <input type="number" id="addVal" step="any" aria-label="new value" style="font-size:16px;background:rgba(6,10,28,.65);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:150px" data-i18n-ph="addPh">
+      <button class="small" id="addBtn" type="button" data-i18n="addPoint"></button>
+      <span class="hint" style="margin:0" id="dataStat"></span>
+    </div>
+    <p class="hint" style="margin-top:12px" data-i18n="privacy"></p>
+  </section>
+
+  <section class="card">
+    <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#ff5d8f" stroke-width="2.2" stroke-linecap="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4zM7 6H4a2 2 0 002 4h1M17 6h3a2 2 0 01-2 4h-1"/></svg></span><span data-i18n="modelsT"></span></h2>
+    <p class="hint" data-i18n="modelsHint"></p>
+    <div class="tblwrap"><table id="modelTbl"></table></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#38e1c6" stroke-width="2.2" stroke-linecap="round"><path d="M3 12c3-7 6-7 9 0s6 7 9 0"/></svg></span><span data-i18n="decompT"></span></h2>
+    <p class="hint" id="decompHint"></p>
+    <div id="decompBox"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb84d" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V9M9 20V4M14 20v-9M19 20V7"/></svg></span><span data-i18n="acfT"></span></h2>
+    <p class="hint" data-i18n="acfHint"></p>
+    <canvas id="acfChart" class="chart mini" role="img" aria-label="autocorrelation chart"></canvas>
+    <h2 style="margin-top:18px;font-size:16px">⚠️ <span data-i18n="anomT"></span></h2>
+    <div id="anomBox" class="hint" style="margin-top:8px"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#7c6cff" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 4v17M16 4v17"/></svg></span><span data-i18n="fcT"></span></h2>
+    <p class="hint" data-i18n="fcHint"></p>
+    <div class="tblwrap" style="max-height:330px;overflow:auto"><table id="fcTbl"></table></div>
+    <div class="row">
+      <button class="small" id="expCsv" type="button">⬇ CSV</button>
+      <button class="small" id="expJson" type="button">⬇ JSON</button>
+      <button class="small" id="copyBtn" type="button" data-i18n="copy"></button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#3ddc97" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span><span data-i18n="howT"></span></h2>
+    <ol class="steps" id="howSteps"></ol>
+    <h2 style="margin-top:16px;font-size:16px">🧾 <span data-i18n="logT"></span></h2>
+    <div class="log" id="logBox" style="margin-top:8px" aria-live="polite"></div>
+  </section>
+</div>
+
+<footer>
+  <span data-i18n="foot1"></span><br>
+  <b data-i18n="credit"></b> · <span data-i18n="foot2"></span>
+</footer>
+</div>
+
+<button id="sabBtn" type="button" aria-label="Sabouna AI" aria-haspopup="dialog" aria-expanded="false">
+  <span class="eyes"><span class="eye"><span class="pupil"></span></span><span class="eye"><span class="pupil"></span></span></span>
+</button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI">
+  <div class="sabHead"><div>🔴 <span data-i18n="sabName"></span><small data-i18n="sabSub"></small></div>
+  <button class="small" id="sabClose" type="button" aria-label="Close">✕</button></div>
+  <div id="sabMsgs" aria-live="polite"></div>
+  <div class="sug" id="sabSug"></div>
+  <div class="sabIn">
+    <input id="sabInput" type="text" aria-label="Sabouna AI question" data-i18n-ph="sabPh" autocomplete="off">
+    <button class="primary small" id="sabSend" type="button" data-i18n="send"></button>
+  </div>
+</div>
+<script>
+"use strict";
+/*PURE-START*/
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
+const variance=a=>{if(a.length<2)return 0;const m=mean(a);return a.reduce((s,x)=>s+(x-m)*(x-m),0)/(a.length-1);};
+const sd=a=>Math.sqrt(variance(a));
+const median=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;};
+function solve(A,b){const n=b.length,M=A.map((r,i)=>[...r,b[i]]);
+  for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;
+    if(Math.abs(M[p][c])<1e-12)return null;[M[c],M[p]]=[M[p],M[c]];
+    for(let r=0;r<n;r++){if(r===c)continue;const f=M[r][c]/M[c][c];for(let k=c;k<=n;k++)M[r][k]-=f*M[c][k];}}
+  return M.map((r,i)=>r[n]/r[i]);}
+function ols(X,y){const k=X[0].length,A=Array.from({length:k},()=>Array(k).fill(0)),b=Array(k).fill(0);
+  X.forEach((row,i)=>{for(let a=0;a<k;a++){b[a]+=row[a]*y[i];for(let c=0;c<k;c++)A[a][c]+=row[a]*row[c];}});
+  for(let a=0;a<k;a++)A[a][a]+=1e-9;return solve(A,b);}
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+function metrics(actual,pred,train,m){
+  const n=actual.length;let ae=0,se=0,ape=0,apeN=0,sape=0;
+  for(let i=0;i<n;i++){const e=actual[i]-pred[i];ae+=Math.abs(e);se+=e*e;
+    if(actual[i]!==0){ape+=Math.abs(e/actual[i]);apeN++;}
+    const d=(Math.abs(actual[i])+Math.abs(pred[i]))/2;if(d>0)sape+=Math.abs(e)/d;}
+  let denom=0,dn=0;const lag=m>1?m:1;
+  for(let i=lag;i<train.length;i++){denom+=Math.abs(train[i]-train[i-lag]);dn++;}
+  denom=dn?denom/dn:0;
+  return {mae:ae/n,rmse:Math.sqrt(se/n),mape:apeN?ape/apeN*100:null,smape:sape/n*100,
+    mase:denom>0?(ae/n)/denom:null};}
+function residSigma(y,fitted){const r=[];for(let i=0;i<y.length;i++)if(fitted[i]!=null&&isFinite(fitted[i]))r.push(y[i]-fitted[i]);
+  return r.length?Math.sqrt(r.reduce((s,v)=>s+v*v,0)/r.length):0;}
+const MODELS=[
+ {id:"naive",min:2,fit(y,m){const f=y.map((v,i)=>i?y[i-1]:null);
+   return{fitted:f,params:{},forecast:h=>Array(h).fill(y[y.length-1])};}},
+ {id:"snaive",min:3,needSeason:true,fit(y,m){const f=y.map((v,i)=>i>=m?y[i-m]:null);
+   return{fitted:f,params:{m},forecast:h=>Array.from({length:h},(_,i)=>y[y.length-m+(i%m)])};}},
+ {id:"ma",min:4,fit(y){const k=Math.min(5,y.length);
+   const f=y.map((v,i)=>i>=k?mean(y.slice(i-k,i)):null);
+   return{fitted:f,params:{k},forecast:h=>Array(h).fill(mean(y.slice(-k)))};}},
+ {id:"ses",min:3,fit(y){let best=null;
+   for(let a=0.05;a<=0.951;a+=0.05){let l=y[0],sse=0;const f=[null];
+     for(let i=1;i<y.length;i++){f.push(l);sse+=(y[i]-l)**2;l=a*y[i]+(1-a)*l;}
+     if(!best||sse<best.sse)best={a,l,sse,f};}
+   return{fitted:best.f,params:{alpha:+best.a.toFixed(2)},forecast:h=>Array(h).fill(best.l)};}},
+ {id:"holt",min:4,fit(y){let best=null;
+   for(let a=0.1;a<=0.951;a+=0.1)for(let b=0.05;b<=0.951;b+=0.1){
+     let l=y[0],t=y[1]-y[0],sse=0;const f=[null];
+     for(let i=1;i<y.length;i++){f.push(l+t);sse+=(y[i]-l-t)**2;
+       const nl=a*y[i]+(1-a)*(l+t);t=b*(nl-l)+(1-b)*t;l=nl;}
+     if(!best||sse<best.sse)best={a,b,l,t,sse,f};}
+   return{fitted:best.f,params:{alpha:+best.a.toFixed(2),beta:+best.b.toFixed(2)},
+     forecast:h=>Array.from({length:h},(_,i)=>best.l+(i+1)*best.t)};}},
+ {id:"hw",min:6,needSeason:true,fit(y,m){let best=null;
+   const init=()=>{const l=mean(y.slice(0,m));
+     const t=y.length>=2*m?(mean(y.slice(m,2*m))-l)/m:0;
+     return{l,t,s:Array.from({length:m},(_,i)=>y[i]-l)};};
+   for(const a of[0.1,0.3,0.5,0.7,0.9])for(const b of[0.05,0.2,0.4])for(const g of[0.1,0.3,0.5,0.7,0.9]){
+     let{l,t,s}=init(),sse=0;const f=[];
+     for(let i=0;i<y.length;i++){const si=s[i%m];
+       if(i>=m){f.push(l+t+si);sse+=(y[i]-l-t-si)**2;}else f.push(null);
+       const nl=a*(y[i]-si)+(1-a)*(l+t);const nt=b*(nl-l)+(1-b)*t;
+       s[i%m]=g*(y[i]-nl)+(1-g)*si;l=nl;t=nt;}
+     if(!best||sse<best.sse)best={a,b,g,l,t,s:[...s],sse,f};}
+   const n=y.length;
+   return{fitted:best.f,params:{alpha:best.a,beta:best.b,gamma:best.g,m},
+     forecast:h=>Array.from({length:h},(_,i)=>best.l+(i+1)*best.t+best.s[(n+i)%m])};}},
+ {id:"trend",min:5,fit(y,m){const H=m>=2?Math.max(0,Math.min(3,Math.floor(m/2),Math.floor((y.length-6)/4))):0;
+   const feat=t=>{const r=[1,t];for(let k=1;k<=H;k++){r.push(Math.sin(2*Math.PI*k*t/m),Math.cos(2*Math.PI*k*t/m));}return r;};
+   const X=y.map((_,i)=>feat(i)),beta=ols(X,y);
+   if(!beta)return null;
+   const f=X.map(r=>dot(r,beta));
+   return{fitted:f,params:{harmonics:H,slope:+beta[1].toFixed(4)},
+     forecast:h=>Array.from({length:h},(_,i)=>dot(feat(y.length+i),beta))};}},
+ {id:"ar",min:8,fit(y){const pMax=Math.min(8,Math.floor(y.length/4));let best=null;
+   for(let p=1;p<=pMax;p++){const X=[],t=[];
+     for(let i=pMax;i<y.length;i++){X.push([1,...Array.from({length:p},(_,j)=>y[i-1-j])]);t.push(y[i]);}
+     const beta=ols(X,t);if(!beta)continue;
+     const preds=X.map(r=>dot(r,beta));
+     const sse=preds.reduce((s,v,i)=>s+(t[i]-v)**2,0);
+     const aic=t.length*Math.log(Math.max(sse/t.length,1e-12))+2*(p+1);
+     if(!best||aic<best.aic)best={p,beta,aic,preds};}
+   if(!best)return null;
+   const f=Array(y.length).fill(null);
+   best.preds.forEach((v,i)=>f[pMax+i]=v);
+   return{fitted:f,params:{p:best.p},forecast:h=>{const hist=[...y],out=[];
+     for(let i=0;i<h;i++){const row=[1,...Array.from({length:best.p},(_,j)=>hist[hist.length-1-j])];
+       const v=dot(row,best.beta);out.push(v);hist.push(v);}return out;}};}}
+];
+function decompose(y,m){
+  if(m<2||y.length<2*m)return null;
+  const n=y.length,trend=Array(n).fill(null),half=Math.floor(m/2);
+  for(let i=half;i<n-half;i++){let s=0;
+    for(let j=-half;j<=half;j++){const w=(m%2===0&&(j===-half||j===half))?0.5:1;s+=w*y[i+j];}
+    trend[i]=s/m;}
+  const seasIdx=Array(m).fill(0),cnt=Array(m).fill(0);
+  for(let i=0;i<n;i++)if(trend[i]!=null){seasIdx[i%m]+=y[i]-trend[i];cnt[i%m]++;}
+  for(let k=0;k<m;k++)seasIdx[k]=cnt[k]?seasIdx[k]/cnt[k]:0;
+  const adj=mean(seasIdx);for(let k=0;k<m;k++)seasIdx[k]-=adj;
+  const seasonal=y.map((_,i)=>seasIdx[i%m]);
+  const resid=y.map((v,i)=>trend[i]!=null?v-trend[i]-seasonal[i]:null);
+  const detr=y.map((v,i)=>trend[i]!=null?v-trend[i]:null).filter(v=>v!=null);
+  const rr=resid.filter(v=>v!=null);
+  const strength=detr.length>1&&variance(detr)>0?Math.max(0,Math.min(1,1-variance(rr)/variance(detr))):0;
+  return{trend,seasonal,resid,seasIdx,strength};}
+function acf(y,maxLag){const m=mean(y),den=y.reduce((s,v)=>s+(v-m)**2,0);
+  if(den===0)return[];
+  const out=[];const L=Math.min(maxLag,y.length-1);
+  for(let lag=1;lag<=L;lag++){let num=0;
+    for(let i=lag;i<y.length;i++)num+=(y[i]-m)*(y[i-lag]-m);
+    out.push({lag,r:num/den});}
+  return out;}
+function anomalies(y,fitted){
+  const res=y.map((v,i)=>fitted&&fitted[i]!=null?v-fitted[i]:null);
+  const vals=res.filter(v=>v!=null);if(vals.length<5)return[];
+  const med=median(vals),mad=median(vals.map(v=>Math.abs(v-med)));
+  const scale=mad>0?1.4826*mad:sd(vals);if(!scale)return[];
+  const out=[];
+  res.forEach((r,i)=>{if(r!=null&&Math.abs(r-med)/scale>3.5)out.push({i,value:y[i],z:(r-med)/scale});});
+  return out;}
+function parseSeries(text){
+  const labels=[],values=[];let skipped=0;
+  const norm=s=>s.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/٬/g,"").replace(/٫/g,".");
+  const cleanNum=s=>{const v=Number(String(s).trim().replace(/^["']|["']$/g,"")
+    .replace(/[$€£¥%]/g,"").replace(/\s/g,""));return isFinite(v)&&/[0-9]/.test(s)?v:null;};
+  for(const raw of String(text).split(/\r?\n/)){
+    const line=norm(raw).trim();if(!line)continue;
+    // thousands with comma: 1,520 or label,1,520
+    let mm=line.match(/^(.*?)[,;\t|]\s*(-?\d{1,3}(?:,\d{3})+(?:\.\d+)?)$/);
+    if(mm&&!/^\d{4}$/.test(mm[1].trim())){values.push(Number(mm[2].replace(/,/g,"")));
+      labels.push(mm[1].trim().replace(/^["']|["']$/g,"")||null);continue;}
+    if(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(line)){values.push(Number(line.replace(/,/g,"")));labels.push(null);continue;}
+    // decimal comma: 1520,5 alone or label;1520,5
+    mm=line.match(/^(.*?);\s*(-?\d+,\d+)$/);
+    if(mm){values.push(Number(mm[2].replace(",",".")));
+      labels.push(mm[1].trim().replace(/^["']|["']$/g,"")||null);continue;}
+    if(/^-?\d+,\d{1,2}$/.test(line)){values.push(Number(line.replace(",",".")));labels.push(null);continue;}
+    const parts=line.split(/[,;\t|]+/).map(s=>s.trim().replace(/^["']|["']$/g,"")).filter(s=>s!=="");
+    const nums=parts.map(cleanNum);
+    if(parts.length>1&&nums.every(v=>v!==null)){
+      // year label + value, e.g. 2024,1520
+      if(parts.length===2&&/^\d{4}$/.test(parts[0])&&+parts[0]>=1900&&+parts[0]<=2100){
+        labels.push(parts[0]);values.push(nums[1]);continue;}
+      nums.forEach(v=>{values.push(v);labels.push(null);});continue;}
+    if(!/[,;\t|]/.test(line)){const toks=line.split(/\s+/);
+      if(toks.length===2&&/^\d{1,3}$/.test(toks[0])&&/^\d{3}$/.test(toks[1])){
+        values.push(Number(toks[0]+toks[1]));labels.push(null);continue;}
+      if(toks.length>1&&toks.every(tok=>cleanNum(tok)!==null)){
+        toks.forEach(tok=>{values.push(cleanNum(tok));labels.push(null);});continue;}}
+    let label=null,labelIdx=-1;
+    parts.forEach((p,i)=>{if(nums[i]===null&&label===null){label=p;labelIdx=i;}});
+    let num=null;
+    if(labelIdx>=0){for(let i=labelIdx+1;i<parts.length;i++)if(nums[i]!==null){num=nums[i];break;}
+      if(num===null)for(let i=0;i<labelIdx;i++)if(nums[i]!==null){num=nums[i];break;}}
+    else if(nums.length)num=nums[0];
+    if(num===null){ // space separated "2024-01 1520"
+      const toks=line.split(/\s+/);
+      const tn=toks.map(cleanNum).filter(v=>v!==null);
+      if(tn.length){num=tn[tn.length-1];label=toks.slice(0,-1).join(" ")||null;}}
+    if(num===null||!isFinite(num)){skipped++;continue;}
+    values.push(num);labels.push(label);}
+  return{labels,values,skipped};}
+function runForecast(y,m,horizon,holdoutPct,enabled){
+  const n=y.length;
+  const hb=Math.max(1,Math.min(Math.floor(n/2),Math.round(n*holdoutPct/100)));
+  const train=y.slice(0,n-hb),test=y.slice(n-hb);
+  const rows=[],skipped=[];
+  for(const def of MODELS){
+    if(enabled&&!enabled.includes(def.id)){skipped.push({id:def.id,reason:"excluded"});continue;}
+    if(def.needSeason&&m<2){skipped.push({id:def.id,reason:"seasonOff"});continue;}
+    if(def.needSeason&&train.length<m){skipped.push({id:def.id,reason:"seasonLong"});continue;}
+    if(train.length<def.min||n<def.min){skipped.push({id:def.id,reason:"tooShort"});continue;}
+    try{
+      const bt=def.fit(train,m);if(!bt){skipped.push({id:def.id,reason:"failed"});continue;}
+      const btPred=bt.forecast(hb);
+      if(!btPred.every(isFinite)){skipped.push({id:def.id,reason:"failed"});continue;}
+      const met=metrics(test,btPred,train,m);
+      const full=def.fit(y,m);if(!full){skipped.push({id:def.id,reason:"failed"});continue;}
+      const fc=full.forecast(horizon);
+      if(!fc.every(isFinite)){skipped.push({id:def.id,reason:"failed"});continue;}
+      const sigma=Math.max(residSigma(y,full.fitted),met.rmse*0.7);
+      rows.push({id:def.id,params:full.params,btParams:bt.params,metrics:met,forecast:fc,
+        fitted:full.fitted,sigma,btPred});}
+    catch(e){skipped.push({id:def.id,reason:"failed"});}}
+  const useMase=rows.length>0&&rows.every(r=>r.metrics.mase!=null);
+  rows.sort((a,b)=>useMase?a.metrics.mase-b.metrics.mase:a.metrics.smape-b.metrics.smape);
+  return{rows,skipped,hb,train,test,rankBy:useMase?"MASE":"sMAPE"};}
+/*PURE-END*/
+
+const T={
+ar:{title:"استوديو التنبؤ بالسلاسل الزمنية",subtitle:"حتى ٨ نماذج تنبؤ حقيقية تتنافس على بياناتك باختبار خلفي صادق — مثل Prophet وNixtla المنتشرة بأمريكا وأوروبا، وبالعربي. كل الحسابات تجري في متصفحك على أرقامك الفعلية.",
+credit:"المبرمج مرتضى",dash:"لوحة التحكم — التنبؤ الحي",dashHint:"المؤشرات محسوبة لحظياً من بياناتك: الفائز يُختار بأقل MASE في الاختبار الخلفي (أو sMAPE عند تعذّره)، وفترات الثقة من بقايا النموذج الفعلية.",
+horizon:"أفق التنبؤ (خطوات)",season:"طول الموسم",sNone:"بدون موسمية",s4:"٤ — ربع سنوي",s7:"٧ — أسبوعي (يومي)",s12:"١٢ — سنوي (شهري)",s24:"٢٤ — يومي (ساعي)",s30:"٣٠ — شهري (يومي)",s52:"٥٢ — سنوي (أسبوعي)",
+holdout:"نسبة الاختبار الخلفي",showModel:"النموذج المعروض بالرسم",run:"▶ تشغيل التنبؤ",
+dataT:"بياناتك الحقيقية",dataHint:"الصق سلسلة زمنية: كل سطر «تاريخ, قيمة» أو قيمة فقط. أو ارفع ملف CSV. تحتاج ٨ نقاط على الأقل، وكلما زادت النقاط صار التنبؤ أصدق.",
+load:"تحميل البيانات",upload:"رفع CSV",example:"مثال توضيحي",clear:"مسح",addPh:"قيمة جديدة",addPoint:"+ إضافة نقطة",
+privacy:"🔒 سلسلتك تُحسب وتُحفظ محلياً في متصفحك فقط ولا تُرسل لأي خادم؛ الأسئلة العامة لصابونة وحدها تُرسل لخادمها. المثال التوضيحي أرقام افتراضية موسومة بوضوح. يُفترض أن نقاطك مرتبة زمنياً ومتباعدة بالتساوي.",
+modelsT:"منافسة النماذج — الاختبار الخلفي",modelsHint:"كل نموذج يتدرب على الجزء الأول ويُختبر على آخر نقاط حقيقية لم يرها. الأقل MASE يفوز ويُستخدم للتنبؤ (معلمات الجدول من إعادة التدريب على كل البيانات). ألغِ تحديد نموذج لاستبعاده.",
+decompT:"تفكيك السلسلة: اتجاه + موسمية + بقايا",acfT:"الارتباط الذاتي (ACF)",acfHint:"إذا تجاوز عمودٌ حدّ الدلالة (الخط المتقطع) فالقيمة ترتبط بماضيها عند ذلك التأخير — ذروة عند طول الموسم تعني موسمية حقيقية.",
+anomT:"النقاط الشاذة",fcT:"جدول التنبؤ وفترات الثقة",fcHint:"فترات ٨٠٪ و٩٥٪ تقريبية من انحراف بقايا النموذج وتتسع مع الأفق — كلما ابتعدنا زاد عدم اليقين، وهذا صدقٌ لا ضعف.",
+copy:"نسخ النتائج",howT:"طريقة الاستخدام",logT:"سجل الأحداث",
+foot1:"مشروع حقيقي يعمل بالكامل في المتصفح — لا بيانات وهمية ولا نتائج مكتوبة سلفاً.",foot2:"Programmer Mortada",
+sabName:"صابونة AI",sabSub:"اسألني عن المشروع وبياناتك الحالية",sabPh:"اكتب سؤالك…",send:"إرسال",
+kPoints:"عدد النقاط",kPointsN:"نقطة زمنية حقيقية",kBest:"النموذج الفائز",kBestN:"بأقل خطأ اختبار خلفي",kErr:"خطأ الفائز sMAPE",kErrN:"على نقاط لم يرها النموذج",
+kNext:"التنبؤ القادم",kNextN:"الخطوة التالية مباشرة",kTrend:"الاتجاه العام",kTrendN:"لكل خطوة زمنية",kSeas:"قوة الموسمية",kSeasN:"من التفكيك الفعلي",kAnom:"نقاط شاذة",kAnomN:"انحراف قوي عن النموذج",
+perStep:"/خطوة",noData:"لا بيانات بعد",noDataHint:"الصق بياناتك أو جرّب المثال التوضيحي لتبدأ المنافسة بين النماذج.",
+legActual:"الفعلي",legFc:"التنبؤ",leg80:"فترة ٨٠٪",leg95:"فترة ٩٥٪",legFit:"ملاءمة النموذج",
+thModel:"النموذج",thParams:"المعلمات",thMae:"MAE",thRmse:"RMSE",thMape:"MAPE",thSmape:"sMAPE",thMase:"MASE",thNext:"القادم",
+winner:"🏆 الفائز",thStep:"الخطوة",thLabel:"الفترة",thFc:"التنبؤ",th80:"٨٠٪",th95:"٩٥٪",
+trend:"الاتجاه",seasonal:"الموسمية",resid:"البقايا",
+decompNeed:"التفكيك يحتاج موسمية مفعّلة ونقاطاً لا تقل عن ضعف طول الموسم. زد بياناتك أو قلّل طول الموسم.",
+decompOk:s=>`قوة الموسمية المحسوبة ${s} — كلما اقتربت من ١٠٠٪ كانت الموسمية أوضح في بياناتك.`,
+anomNone:"لا نقاط شاذة قوية في بياناتك — السلسلة نظيفة نسبياً. ✅",
+anomItem:(i,v,z)=>`النقطة رقم ${i} بقيمة ${v} (انحراف ${z}σ عن النموذج)`,
+loaded:(n,sk)=>`حُمّلت ${n} نقطة${sk?` وتُخطّي ${sk} سطر غير رقمي`:""}.`,
+needMore:n=>`عندك ${n} نقطة فقط — تحتاج ٨ على الأقل لتنبؤ صادق.`,
+ran:(name,err,hb)=>`فاز «${name}» بخطأ sMAPE ‏${err}٪ على ${hb} نقطة اختبار.`,
+exLoaded:"حُمّل المثال التوضيحي (مبيعات متجر افتراضية ٣٦ شهراً) — استبدله ببياناتك الحقيقية.",
+cleared:"مُسحت البيانات.",added:v=>`أُضيفت النقطة ${v} وأُعيد الحساب.`,copied:"نُسخت النتائج إلى الحافظة ✅",
+exported:"صُدّرت النتائج.",fileRead:n=>`قُرئ الملف ${n}.`,
+dataStat:(n,min,max,avg)=>`${n} نقطة · الأدنى ${min} · الأعلى ${max} · المتوسط ${avg}`,
+steps:["الصق سلسلتك الزمنية أو ارفع CSV (تاريخ وقيمة في كل سطر) ثم اضغط «تحميل البيانات» — أو جرّب المثال التوضيحي أولاً.",
+"اختر طول الموسم المناسب لبياناتك (شهري = ١٢، يومي بأسبوع = ٧) وأفق التنبؤ.",
+"شاهد لوحة التحكم: النماذج تتنافس باختبار خلفي والفائز يرسم التنبؤ مع فترات الثقة.",
+"راجع التفكيك والارتباط الذاتي والشواذ لتفهم بنية بياناتك قبل تصديق أي رقم.",
+"صدّر جدول التنبؤ CSV أو JSON، واسأل صابونة AI 🔴 عن أي مؤشر."],
+modelNames:{naive:"الساذج (Naive)",snaive:"الساذج الموسمي",ma:"المتوسط المتحرك",ses:"التنعيم الأسي SES",holt:"هولت (اتجاه)",hw:"هولت-وينترز (موسمي)",trend:"اتجاه + موسمية (انحدار)",ar:"الانحدار الذاتي AR"},
+period:"فترة",future:"مستقبل",exBadge:"⚠️ مثال توضيحي افتراضي — ليست بياناتك. الصق بياناتك الحقيقية من بطاقة البيانات.",
+reasonExcluded:"مستبعَد منك — فعّله من المربع",reasonSeasonOff:"يحتاج تفعيل الموسمية",reasonSeasonLong:"الموسم أطول من بيانات التدريب — زد النقاط أو قلّل الموسم",
+reasonTooShort:"بيانات غير كافية لهذا النموذج",reasonFailed:"تعذّرت ملاءمته على هذه البيانات",
+allExcluded:"كل النماذج مستبعَدة — فعّل نموذجاً واحداً على الأقل من الجدول.",
+noResults:"لا نتائج بعد — حمّل بياناتك (٨ نقاط على الأقل) لتبدأ المنافسة.",
+badValue:"أدخل قيمة رقمية صحيحة أولاً.",fileTooBig:"الملف كبير جداً (الحد ٥ ميغابايت).",
+fileErr:"تعذّرت قراءة الملف.",copyFail:"تعذّر النسخ تلقائياً — حدّد الجدول وانسخه يدوياً.",
+tooMany:n=>`بياناتك ${n} نقطة — حُلّلت آخر ٢٠٠٠٠ نقطة فقط حتى لا يتجمد الهاتف.`,
+acfEmpty:"الارتباط الذاتي غير قابل للحساب هنا (بيانات ثابتة أو قليلة جداً)."},
+en:{title:"Time Series Forecasting Studio",subtitle:"Up to 8 real forecasting models compete on your data with an honest backtest — like Prophet and Nixtla, popular in the US and Europe, now in Arabic and English. Everything runs in your browser on your actual numbers.",
+credit:"Programmer Mortada",dash:"Dashboard — Live Forecast",dashHint:"Indicators are computed live from your data: the winner is picked by lowest backtest MASE (or sMAPE when MASE is unavailable), and confidence intervals come from the model's actual residuals.",
+horizon:"Forecast horizon (steps)",season:"Season length",sNone:"No seasonality",s4:"4 — quarterly",s7:"7 — weekly (daily data)",s12:"12 — yearly (monthly data)",s24:"24 — daily (hourly data)",s30:"30 — monthly (daily data)",s52:"52 — yearly (weekly data)",
+holdout:"Backtest holdout",showModel:"Model shown on chart",run:"▶ Run forecast",
+dataT:"Your real data",dataHint:"Paste a time series: one \"date, value\" (or just value) per line, or upload a CSV. You need at least 8 points; more points means a more honest forecast.",
+load:"Load data",upload:"Upload CSV",example:"Illustrative example",clear:"Clear",addPh:"New value",addPoint:"+ Add point",
+privacy:"🔒 Your series is computed and stored only in your browser and never sent to a server; only general Sabouna questions go to its server. The example is clearly-labelled illustrative numbers. Points are assumed time-ordered and equally spaced.",
+modelsT:"Model competition — backtest",modelsHint:"Each model trains on the first part and is tested on the last real points it never saw. Lowest MASE wins and produces the forecast (table parameters come from refitting on all data). Uncheck a model to exclude it.",
+decompT:"Decomposition: trend + seasonal + residual",acfT:"Autocorrelation (ACF)",acfHint:"A bar beyond the significance line (dashed) means values correlate with their past at that lag — a peak at the season length means real seasonality.",
+anomT:"Anomalous points",fcT:"Forecast table & intervals",fcHint:"80% and 95% intervals are approximated from residual deviation and widen with the horizon — further out means more uncertainty, and that is honesty, not weakness.",
+copy:"Copy results",howT:"How to use",logT:"Event log",
+foot1:"A real project running entirely in your browser — no fake data, no pre-written results.",foot2:"المبرمج مرتضى",
+sabName:"Sabouna AI",sabSub:"Ask me about the project and your current data",sabPh:"Type your question…",send:"Send",
+kPoints:"Data points",kPointsN:"real time points",kBest:"Winning model",kBestN:"lowest backtest error",kErr:"Winner sMAPE",kErrN:"on unseen points",
+kNext:"Next forecast",kNextN:"the immediate next step",kTrend:"Overall trend",kTrendN:"per time step",kSeas:"Seasonality strength",kSeasN:"from actual decomposition",kAnom:"Anomalies",kAnomN:"strong deviations from model",
+perStep:"/step",noData:"No data yet",noDataHint:"Paste your data or try the illustrative example to start the model competition.",
+legActual:"Actual",legFc:"Forecast",leg80:"80% interval",leg95:"95% interval",legFit:"Model fit",
+thModel:"Model",thParams:"Parameters",thMae:"MAE",thRmse:"RMSE",thMape:"MAPE",thSmape:"sMAPE",thMase:"MASE",thNext:"Next",
+winner:"🏆 Winner",thStep:"Step",thLabel:"Period",thFc:"Forecast",th80:"80%",th95:"95%",
+trend:"Trend",seasonal:"Seasonal",resid:"Residual",
+decompNeed:"Decomposition needs seasonality enabled and at least twice the season length in points. Add data or shorten the season.",
+decompOk:s=>`Computed seasonality strength is ${s} — closer to 100% means clearer seasonality in your data.`,
+anomNone:"No strong anomalies in your data — the series is relatively clean. ✅",
+anomItem:(i,v,z)=>`Point #${i} = ${v} (${z}σ from the model)`,
+loaded:(n,sk)=>`Loaded ${n} points${sk?`, skipped ${sk} non-numeric lines`:""}.`,
+needMore:n=>`You have only ${n} points — at least 8 are needed for an honest forecast.`,
+ran:(name,err,hb)=>`"${name}" won with sMAPE ${err}% on ${hb} test points.`,
+exLoaded:"Illustrative example loaded (fictional shop sales, 36 months) — replace it with your real data.",
+cleared:"Data cleared.",added:v=>`Point ${v} added and everything recomputed.`,copied:"Results copied to clipboard ✅",
+exported:"Results exported.",fileRead:n=>`Read file ${n}.`,
+dataStat:(n,min,max,avg)=>`${n} points · min ${min} · max ${max} · mean ${avg}`,
+steps:["Paste your time series or upload a CSV (date and value per line), then press \"Load data\" — or try the illustrative example first.",
+"Pick the season length that matches your data (monthly = 12, daily with weekly pattern = 7) and the forecast horizon.",
+"Watch the dashboard: the models compete in a backtest and the winner draws the forecast with confidence intervals.",
+"Check the decomposition, ACF and anomalies to understand your data before trusting any number.",
+"Export the forecast table as CSV or JSON, and ask Sabouna AI 🔴 about any indicator."],
+modelNames:{naive:"Naive",snaive:"Seasonal Naive",ma:"Moving Average",ses:"Exponential Smoothing (SES)",holt:"Holt (trend)",hw:"Holt-Winters (seasonal)",trend:"Trend + Seasonality (regression)",ar:"Autoregressive AR"},
+period:"Period",future:"future",exBadge:"⚠️ Illustrative example — not your data. Paste your real data in the data card.",
+reasonExcluded:"Excluded by you — re-enable it",reasonSeasonOff:"Needs seasonality enabled",reasonSeasonLong:"Season longer than training data — add points or shorten the season",
+reasonTooShort:"Not enough data for this model",reasonFailed:"Could not fit this data",
+allExcluded:"All models are excluded — enable at least one from the table.",
+noResults:"No results yet — load your data (at least 8 points) to start the competition.",
+badValue:"Enter a valid numeric value first.",fileTooBig:"File too large (5 MB limit).",
+fileErr:"Could not read the file.",copyFail:"Automatic copy failed — select the table and copy manually.",
+tooMany:n=>`Your data has ${n} points — only the last 20,000 were analyzed so your phone does not freeze.`,
+acfEmpty:"Autocorrelation cannot be computed here (constant or too little data)."}};
+const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+let lang=store.get("tsfs-lang")==="en"?"en":"ar";
+const $=id=>document.getElementById(id);
+const t=()=>T[lang];
+const fmt=(v,d=2)=>{if(v==null||!isFinite(v))return"—";
+  if(v!==0&&(Math.abs(v)>=1e15||Math.abs(v)<0.001))return v.toExponential(2);
+  return Number(v).toLocaleString(lang==="ar"?"ar-EG":"en-US",{maximumFractionDigits:d,minimumFractionDigits:0});};
+const pct=()=>lang==="ar"?"٪":"%";
+const minOf=a=>{let m=Infinity;for(const v of a)if(v<m)m=v;return m;};
+const maxOf=a=>{let m=-Infinity;for(const v of a)if(v>m)m=v;return m;};
+
+const state={labels:[],values:[],result:null,shownId:null,enabled:MODELS.map(m=>m.id),anim:0,isExample:false};
+const EXAMPLE=[["2023-01",1240],["2023-02",1185],["2023-03",1420],["2023-04",1510],["2023-05",1690],["2023-06",1835],["2023-07",2010],["2023-08",1960],["2023-09",1740],["2023-10",1620],["2023-11",1580],["2023-12",1890],["2024-01",1360],["2024-02",1290],["2024-03",1555],["2024-04",1640],["2024-05",1820],["2024-06",1990],["2024-07",2180],["2024-08",2110],["2024-09",1895],["2024-10",1760],["2024-11",1715],["2024-12",2050],["2025-01",1490],["2025-02",1410],["2025-03",1690],["2025-04",1790],["2025-05",1975],["2025-06",2150],["2025-07",2360],["2025-08",2290],["2025-09",2050],["2025-10",1910],["2025-11",1860],["2025-12",2220]];
+function log(msg){const b=$("logBox");const time=new Date().toLocaleTimeString(lang==="ar"?"ar-EG":"en-US");
+  const d=document.createElement("div");const bb=document.createElement("b");
+  bb.textContent=time;d.appendChild(bb);d.appendChild(document.createTextNode(" — "+msg));
+  b.prepend(d);while(b.children.length>60)b.lastChild.remove();}
+function settings(){return{m:+$("season").value,horizon:+$("horizon").value,holdout:+$("holdout").value};}
+function futureLabel(i){const n=state.values.length;const last=state.labels[n-1];
+  if(last){const s=String(last);
+    let mm=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if(mm){const d=new Date(Date.UTC(+mm[1],+mm[2]-1,+mm[3]+i));
+      return d.toISOString().slice(0,10);}
+    mm=s.match(/^(\d{4})-(\d{1,2})$/);
+    if(mm){let y=+mm[1],mo=+mm[2]+i;while(mo>12){mo-=12;y++;}return `${y}-${String(mo).padStart(2,"0")}`;}}
+  return `${t().future} +${i}`;}
+function shownRow(){if(!state.result||!state.result.rows.length)return null;
+  return state.result.rows.find(r=>r.id===state.shownId)||state.result.rows[0];}
+function intervals(row){const nonNeg=state.values.length&&minOf(state.values)>=0;
+  return row.forecast.map((v,i)=>{const s=row.sigma*Math.sqrt(i+1);
+  const clip=x=>nonNeg?Math.max(0,x):x;
+  return{v,lo80:clip(v-1.2816*s),hi80:v+1.2816*s,lo95:clip(v-1.96*s),hi95:v+1.96*s};});}
+
+function animateVal(el,to,suffix=""){const from=parseFloat(el.dataset.v||"0");el.dataset.v=to;
+  const t0=performance.now(),dur=matchMedia("(prefers-reduced-motion: reduce)").matches?1:650;
+  const step=now=>{const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);
+    el.textContent=fmt(from+(to-from)*e)+suffix;if(p<1)requestAnimationFrame(step);};
+  requestAnimationFrame(step);}
+function renderKpis(){const y=state.values,row=state.result&&state.result.rows[0]||null,{m}=settings();
+  $("exBadge").style.display=state.isExample&&y.length?"block":"none";
+  const dec=row?decompose(y,m):null;
+  const slope=y.length>1?(()=>{const X=y.map((_,i)=>[1,i]);const b=ols(X,y);return b?b[1]:0;})():0;
+  const meanY=y.length?mean(y):0;
+  const trendOk=y.length>1&&Math.abs(meanY)>0.05*(sd(y)||1);
+  const trendPct=trendOk?slope/Math.abs(meanY)*100:null;
+  const anoms=row?anomalies(y,row.fitted):[];
+  const cards=[
+   {lab:t().kPoints,val:y.length,note:t().kPointsN},
+   {lab:t().kBest,text:row?t().modelNames[row.id]:"—",note:t().kBestN},
+   {lab:t().kErr,val:row?row.metrics.smape:null,suf:pct(),note:t().kErrN},
+   {lab:t().kNext,val:row?row.forecast[0]:null,note:row?`${futureLabel(1)} · ${t().kNextN}`:t().kNextN},
+   {lab:t().kTrend,val:trendPct,suf:pct(),text:trendPct==null&&y.length>1?fmt(slope):undefined,
+    cls:(trendPct??slope)>=0?"up":"down",note:t().kTrendN},
+   {lab:t().kSeas,val:dec?dec.strength*100:null,suf:pct(),note:t().kSeasN},
+   {lab:t().kAnom,val:row?anoms.length:null,note:t().kAnomN}];
+  $("kpis").innerHTML=cards.map((c,i)=>`<div class="kpi" style="animation:rise .6s ${i*70}ms both">
+    <div class="lab">${c.lab}</div><div class="val ${c.cls||""}" id="kpi${i}">${c.text||"—"}</div>
+    <div class="note">${c.note}</div></div>`).join("");
+  cards.forEach((c,i)=>{if(c.val!=null&&isFinite(c.val))animateVal($("kpi"+i),c.val,c.suf||"");});
+  $("dataStat").textContent=y.length?t().dataStat(y.length,fmt(minOf(y)),fmt(maxOf(y)),fmt(mean(y))):"";}
+function setupCanvas(cv){const dpr=devicePixelRatio||1,r=cv.getBoundingClientRect();
+  cv.width=r.width*dpr;cv.height=r.height*dpr;const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+  return{ctx,w:r.width,h:r.height};}
+function drawMain(progress=1){const cv=$("mainChart"),{ctx,w,h}=setupCanvas(cv);
+  const y=state.values,row=shownRow();ctx.clearRect(0,0,w,h);
+  ctx.font="12px Segoe UI,Tahoma,sans-serif";
+  if(!y.length||!row){$("legend").innerHTML="";ctx.fillStyle="#9fb0d8";ctx.textAlign="center";
+    const msg=!y.length?t().noData:(y.length<8?t().needMore(y.length):t().allExcluded);
+    ctx.fillText(msg,w/2,h/2-10);
+    if(w>420)ctx.fillText(t().noDataHint,w/2,h/2+16);return;}
+  const iv=intervals(row),n=y.length,H=row.forecast.length,total=n+H;
+  const all=[...y,...iv.map(d=>d.hi95),...iv.map(d=>d.lo95)];
+  let lo=minOf(all),hi=maxOf(all);const pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
+  const L=54,R=14,Tp=16,B=30,pw=w-L-R,ph=h-Tp-B;
+  const X=i=>L+pw*(total===1?0.5:i/(total-1)),Y=v=>Tp+ph*(1-(v-lo)/(hi-lo));
+  ctx.strokeStyle="rgba(255,255,255,.09)";ctx.fillStyle="#9fb0d8";ctx.direction="ltr";ctx.textAlign="right";
+  for(let g=0;g<=4;g++){const v=lo+(hi-lo)*g/4,yy=Y(v);
+    ctx.beginPath();ctx.moveTo(L,yy);ctx.lineTo(w-R,yy);ctx.stroke();
+    const dec=(hi-lo)>=100?0:(hi-lo)>=1?1:3;
+    ctx.fillText(fmt(v,dec),L-7,yy+4);}
+  ctx.textAlign="center";
+  const tickEvery=Math.ceil(total/Math.max(3,Math.floor(pw/74)));
+  for(let i=0;i<total;i+=tickEvery){const lab=i<n?(state.labels[i]||i+1):futureLabel(i-n+1);
+    ctx.fillText(String(lab).slice(0,10),X(i),h-9);}
+  const cut=Math.max(1,Math.floor(total*progress));
+  const band=(key1,key2,color)=>{ctx.beginPath();
+    iv.forEach((d,i)=>{const xx=X(n+i);i?ctx.lineTo(xx,Y(d[key2])):ctx.moveTo(X(n-1),Y(y[n-1]));if(i===0)ctx.lineTo(xx,Y(d[key2]));});
+    for(let i=H-1;i>=0;i--)ctx.lineTo(X(n+i),Y(iv[i][key1]));
+    ctx.closePath();ctx.fillStyle=color;ctx.fill();};
+  if(progress>0.55){ctx.save();ctx.beginPath();ctx.rect(0,0,X(Math.min(cut,total-1))+4,h);ctx.clip();band("lo95","hi95","rgba(124,108,255,.16)");band("lo80","hi80","rgba(56,225,198,.22)");ctx.restore();}
+  const line=(pts,color,width,dash=[])=>{ctx.beginPath();ctx.setLineDash(dash);
+    let started=false;pts.forEach((v,i)=>{if(v==null||i>=cut)return;
+      started?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v));started=true;});
+    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin="round";ctx.stroke();ctx.setLineDash([]);};
+  line(row.fitted,"rgba(255,184,77,.75)",1.6,[5,4]);
+  line(y,"#38e1c6",2.8);
+  const fcPts=Array(n-1).fill(null).concat([y[n-1]],row.forecast);
+  line(fcPts,"#ff5d8f",2.8);
+  ctx.fillStyle="#38e1c6";
+  y.forEach((v,i)=>{if(i<cut&&n<=90){ctx.beginPath();ctx.arc(X(i),Y(v),2.6,0,7);ctx.fill();}});
+  ctx.fillStyle="#ff5d8f";
+  row.forecast.forEach((v,i)=>{if(n+i<cut){ctx.beginPath();ctx.arc(X(n+i),Y(v),3,0,7);ctx.fill();}});
+  ctx.strokeStyle="rgba(255,255,255,.35)";ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(X(n-1),Tp);ctx.lineTo(X(n-1),h-B);ctx.stroke();ctx.setLineDash([]);
+  if(progress<1)return;
+  $("legend").innerHTML=
+   `<span><i style="background:#38e1c6"></i>${t().legActual}</span>
+    <span><i style="background:#ff5d8f"></i>${t().legFc} — ${t().modelNames[row.id]}</span>
+    <span><i style="background:rgba(56,225,198,.5)"></i>${t().leg80}</span>
+    <span><i style="background:rgba(124,108,255,.5)"></i>${t().leg95}</span>
+    <span><i style="background:#ffb84d"></i>${t().legFit}</span>`;}
+function animateChart(){const token=++state.anim;const t0=performance.now();
+  const dur=matchMedia("(prefers-reduced-motion: reduce)").matches?1:850;
+  const step=now=>{if(token!==state.anim)return;
+    const p=Math.min(1,(now-t0)/dur);drawMain(1-Math.pow(1-p,2));
+    if(p<1)requestAnimationFrame(step);};
+  requestAnimationFrame(step);}
+function renderModels(){const tbl=$("modelTbl");
+  const rows=state.result?state.result.rows:[];
+  const skipped=state.result?state.result.skipped:[];
+  const head=`<tr><th></th><th>${t().thModel}</th><th>${t().thParams}</th><th>${t().thSmape}</th><th></th><th>${t().thMae}</th><th>${t().thRmse}</th><th>${t().thMape}</th><th>${t().thMase}</th><th>${t().thNext}</th></tr>`;
+  const worst=rows.length?maxOf(rows.map(r=>r.metrics.smape))||1:1;
+  const reasonTxt={excluded:t().reasonExcluded,seasonOff:t().reasonSeasonOff,
+    seasonLong:t().reasonSeasonLong,tooShort:t().reasonTooShort,failed:t().reasonFailed};
+  const body=MODELS.map(def=>{
+    const chk=`<td><label class="chk"><input type="checkbox" data-model="${def.id}" aria-label="${t().modelNames[def.id]}" ${state.enabled.includes(def.id)?"checked":""}></label></td>`;
+    const r=rows.find(x=>x.id===def.id);
+    if(!r){const sk=skipped.find(s=>s.id===def.id);
+      const why=state.values.length<8?t().noResults:(sk?reasonTxt[sk.reason]:"—");
+      return `<tr style="opacity:.55">${chk}<td>${t().modelNames[def.id]}</td>
+        <td colspan="8" style="color:var(--mut);white-space:normal">${why}</td></tr>`;}
+    const i=rows.indexOf(r);
+    return `<tr class="${i===0?"best":""}">${chk}
+    <td>${t().modelNames[r.id]} ${i===0?`<span class="badge">${t().winner}</span>`:""}</td>
+    <td style="color:var(--mut)">${Object.entries(r.params).map(([k,v])=>`${k}=${v}`).join(" ")||"—"}</td>
+    <td>${fmt(r.metrics.smape)}${pct()}</td>
+    <td><div class="bar"><i style="width:${Math.max(4,100-r.metrics.smape/worst*100)}%"></i></div></td>
+    <td>${fmt(r.metrics.mae)}</td><td>${fmt(r.metrics.rmse)}</td>
+    <td>${r.metrics.mape==null?"—":fmt(r.metrics.mape)+pct()}</td>
+    <td>${r.metrics.mase==null?"—":fmt(r.metrics.mase,3)}</td>
+    <td>${fmt(r.forecast[0])}</td></tr>`;}).join("");
+  tbl.innerHTML=head+body;
+  tbl.querySelectorAll("input[data-model]").forEach(cb=>cb.addEventListener("change",()=>{
+    state.enabled=cb.checked?[...state.enabled,cb.dataset.model]:state.enabled.filter(x=>x!==cb.dataset.model);
+    run(false);}));
+  const sel=$("showModel");
+  sel.innerHTML=rows.map(r=>`<option value="${r.id}">${t().modelNames[r.id]}</option>`).join("");
+  if(rows.length)sel.value=shownRow().id;}
+function renderDecomp(){const{m}=settings(),dec=decompose(state.values,m);
+  const box=$("decompBox");
+  if(!dec){$("decompHint").textContent=t().decompNeed;
+    box.innerHTML=`<div class="empty">${t().decompNeed}</div>`;return;}
+  $("decompHint").textContent=t().decompOk(fmt(dec.strength*100,0)+pct());
+  box.innerHTML=[[t().trend,dec.trend,"#38e1c6"],[t().seasonal,dec.seasonal,"#7c6cff"],[t().resid,dec.resid,"#ff5d8f"]]
+    .map(([lab,arr,c],i)=>`<div style="margin-bottom:10px"><div class="hint" style="margin:0 0 4px"><b style="color:${c}">${lab}</b></div>
+      <canvas class="chart mini" id="dec${i}" style="height:96px"></canvas></div>`).join("");
+  [dec.trend,dec.seasonal,dec.resid].forEach((arr,i)=>{
+    const{ctx,w,h}=setupCanvas($("dec"+i));const vals=arr.filter(v=>v!=null);
+    let lo=Math.min(minOf(vals),0),hi=Math.max(maxOf(vals),0);const p=(hi-lo)*0.12||1;lo-=p;hi+=p;
+    const X=j=>10+(w-20)*j/(arr.length-1),Y=v=>8+(h-16)*(1-(v-lo)/(hi-lo));
+    ctx.strokeStyle="rgba(255,255,255,.18)";ctx.beginPath();ctx.moveTo(10,Y(0));ctx.lineTo(w-10,Y(0));ctx.stroke();
+    ctx.beginPath();let st=false;const color=["#38e1c6","#7c6cff","#ff5d8f"][i];
+    arr.forEach((v,j)=>{if(v==null)return;st?ctx.lineTo(X(j),Y(v)):ctx.moveTo(X(j),Y(v));st=true;});
+    ctx.strokeStyle=color;ctx.lineWidth=2.2;ctx.stroke();
+    const first=arr.findIndex(v=>v!=null);
+    let last=arr.length-1;while(last>0&&arr[last]==null)last--;
+    ctx.lineTo(X(last),Y(0));ctx.lineTo(X(first),Y(0));ctx.closePath();
+    ctx.fillStyle=color+"33";ctx.fill();});}
+function renderAcf(){const{ctx,w,h}=setupCanvas($("acfChart"));ctx.clearRect(0,0,w,h);
+  const y=state.values;const{m}=settings();
+  const data=y.length>=4?acf(y,Math.min(60,Math.max(24,m))):[];
+  if(!data.length){ctx.fillStyle="#9fb0d8";ctx.font="12.5px Segoe UI,Tahoma";ctx.textAlign="center";
+    ctx.fillText(t().acfEmpty,w/2,h/2);return;}
+  const bound=1.96/Math.sqrt(y.length);
+  const mid=h/2,bw=(w-50)/data.length;
+  ctx.fillStyle="#9fb0d8";ctx.font="11px Segoe UI,Tahoma";ctx.direction="ltr";ctx.textAlign="right";
+  ctx.fillText("1",30,18);ctx.fillText("0",30,mid+4);ctx.fillText("-1",30,h-16);
+  ctx.strokeStyle="rgba(255,255,255,.3)";ctx.beginPath();ctx.moveTo(34,mid);ctx.lineTo(w-8,mid);ctx.stroke();
+  ctx.strokeStyle="rgba(255,184,77,.8)";ctx.setLineDash([5,4]);
+  [bound,-bound].forEach(b=>{const yy=mid-b*(mid-14);ctx.beginPath();ctx.moveTo(34,yy);ctx.lineTo(w-8,yy);ctx.stroke();});
+  ctx.setLineDash([]);ctx.font="11px Segoe UI,Tahoma";ctx.textAlign="center";
+  data.forEach((d,i)=>{const x=40+i*bw+bw/2,yy=mid-d.r*(mid-14);
+    ctx.fillStyle=d.lag===m?"#ff5d8f":(Math.abs(d.r)>bound?"#38e1c6":"rgba(159,176,216,.55)");
+    ctx.fillRect(x-3,Math.min(mid,yy),6,Math.abs(mid-yy)||2);
+    ctx.beginPath();ctx.arc(x,yy,3.4,0,7);ctx.fill();
+    if(d.lag%2===1||data.length<=12){ctx.fillStyle="#9fb0d8";ctx.fillText(d.lag,x,h-4);}});}
+function renderAnom(){const row=shownRow(),box=$("anomBox");
+  if(!row){box.textContent=t().noResults;return;}
+  const anoms=anomalies(state.values,row.fitted);
+  box.innerHTML=anoms.length?anoms.map(a=>`<span class="pill">⚠️ ${state.labels[a.i]?state.labels[a.i]+" · ":""}${t().anomItem(a.i+1,fmt(a.value),fmt(a.z,1))}</span>`).join(" ")
+    :t().anomNone;}
+function renderForecast(){const row=shownRow(),tbl=$("fcTbl");
+  const head=`<tr><th>${t().thStep}</th><th>${t().thLabel}</th><th>${t().thFc}</th><th>${t().th80}</th><th>${t().th95}</th></tr>`;
+  if(!row){tbl.innerHTML=head+`<tr><td colspan="5" style="color:var(--mut)">${t().noResults}</td></tr>`;return;}
+  tbl.innerHTML=head+intervals(row).map((d,i)=>`<tr><td>+${i+1}</td><td>${futureLabel(i+1)}</td>
+    <td><b>${fmt(d.v)}</b></td><td>${fmt(d.lo80)} … ${fmt(d.hi80)}</td><td>${fmt(d.lo95)} … ${fmt(d.hi95)}</td></tr>`).join("");}
+function renderAll(animate=true){renderKpis();renderModels();renderDecomp();renderAcf();renderAnom();renderForecast();
+  animate?animateChart():drawMain(1);}
+function run(announce=true){const y=state.values;
+  $("horizonV").textContent=$("horizon").value;
+  $("holdoutV").textContent=$("holdout").value+pct();
+  if(y.length<8){state.result=null;renderAll(false);
+    if(announce&&y.length)log(t().needMore(y.length));return;}
+  const{m,horizon,holdout}=settings();
+  state.result=runForecast(y,m,horizon,holdout,state.enabled);
+  if(!state.result.rows.length){renderAll(false);
+    if(announce)log(t().allExcluded);return;}
+  if(!state.result.rows.some(r=>r.id===state.shownId))state.shownId=state.result.rows[0].id;
+  renderAll(true);
+  if(announce){const w=state.result.rows[0];
+    log(t().ran(t().modelNames[w.id],fmt(w.metrics.smape),state.result.hb)+" ("+state.result.rankBy+")");}}
+function setData(labels,values,msg,isExample=false){
+  if(values.length>20000){log(t().tooMany(values.length));
+    labels=labels.slice(-20000);values=values.slice(-20000);}
+  state.labels=labels;state.values=values;state.shownId=null;state.isExample=isExample;
+  store.set("tsfs-data",JSON.stringify({labels,values,example:state.isExample}));
+  if(msg)log(msg);run(true);}
+function download(name,content,type){const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);log(t().exported);}
+
+function applyLang(){document.documentElement.lang=lang;
+  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;
+    if(typeof t()[k]==="string")el.textContent=t()[k];});
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>el.placeholder=t()[el.dataset.i18nPh]||"");
+  $("langBtn").textContent=lang==="ar"?"English":"العربية";
+  $("howSteps").innerHTML=t().steps.map(s=>`<li>${s}</li>`).join("");
+  store.set("tsfs-lang",lang);renderSug();run(false);}
+$("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";applyLang();});
+$("loadBtn").addEventListener("click",()=>{const{labels,values,skipped}=parseSeries($("dataIn").value);
+  setData(labels,values,t().loaded(values.length,skipped));});
+$("exBtn").addEventListener("click",()=>{
+  $("dataIn").value=EXAMPLE.map(([d,v])=>`${d}, ${v}`).join("\n");
+  $("season").value="12";
+  setData(EXAMPLE.map(e=>e[0]),EXAMPLE.map(e=>e[1]),t().exLoaded,true);});
+$("clearBtn").addEventListener("click",()=>{$("dataIn").value="";setData([],[],t().cleared);});
+function addPoint(){const v=parseFloat($("addVal").value);
+  if(!isFinite(v)){log(t().badValue);return;}$("addVal").value="";
+  const lab=state.values.length?futureLabel(1):null;
+  const useLab=lab&&!/^\S+ \+1$/.test(lab)?lab:null;
+  setData([...state.labels,useLab],[...state.values,v],t().added(fmt(v)),state.isExample);
+  $("dataIn").value=state.values.map((x,i)=>state.labels[i]?`${state.labels[i]}, ${x}`:x).join("\n");}
+$("addBtn").addEventListener("click",addPoint);
+$("addVal").addEventListener("keydown",e=>{if(e.key==="Enter")addPoint();});
+$("fileIn").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";
+  if(!f)return;
+  if(f.size>5*1024*1024){log(t().fileTooBig);return;}
+  f.text().then(txt=>{$("dataIn").value=txt;const{labels,values,skipped}=parseSeries(txt);
+    log(t().fileRead(f.name));setData(labels,values,t().loaded(values.length,skipped));})
+  .catch(()=>log(t().fileErr));});
+$("fileLab").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){
+  e.preventDefault();$("fileIn").click();}});
+let deb;["horizon","holdout"].forEach(id=>$(id).addEventListener("input",()=>{
+  $("horizonV").textContent=$("horizon").value;
+  $("holdoutV").textContent=$("holdout").value+pct();
+  clearTimeout(deb);deb=setTimeout(()=>run(false),130);}));
+$("season").addEventListener("change",()=>run(true));
+$("runBtn").addEventListener("click",()=>run(true));
+$("showModel").addEventListener("change",e=>{state.shownId=e.target.value;renderAll(true);});
+const rawNum=v=>String(Number(v.toPrecision(10)));
+$("expCsv").addEventListener("click",()=>{const row=shownRow();
+  if(!row){log(t().noResults);return;}
+  const lines=["step,period,forecast,lo80,hi80,lo95,hi95,model,source"];
+  intervals(row).forEach((d,i)=>lines.push([i+1,futureLabel(i+1),rawNum(d.v),rawNum(d.lo80),rawNum(d.hi80),rawNum(d.lo95),rawNum(d.hi95),row.id,state.isExample?"illustrative-example":"user-data"].join(",")));
+  download("forecast.csv","\ufeff"+lines.join("\n"),"text/csv;charset=utf-8");});
+$("expJson").addEventListener("click",()=>{const row=shownRow();
+  if(!row){log(t().noResults);return;}
+  download("forecast.json",JSON.stringify({model:row.id,params:row.params,backtestParams:row.btParams,
+    source:state.isExample?"illustrative-example":"user-data",metrics:row.metrics,
+    points:state.values.length,forecast:intervals(row).map((d,i)=>({step:i+1,period:futureLabel(i+1),...d}))},null,2),"application/json");});
+$("copyBtn").addEventListener("click",()=>{const row=shownRow();
+  if(!row){log(t().noResults);return;}
+  const txt="period\tforecast\tlo80\thi80\n"+intervals(row).map((d,i)=>
+    `${futureLabel(i+1)}\t${rawNum(d.v)}\t${rawNum(d.lo80)}\t${rawNum(d.hi80)}`).join("\n");
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(txt).then(()=>log(t().copied)).catch(()=>log(t().copyFail));
+  else log(t().copyFail);});
+let rsz;addEventListener("resize",()=>{clearTimeout(rsz);rsz=setTimeout(()=>renderAll(false),180);});
+/* ---- Sabouna AI assistant ---- */
+const sabHistory=[];
+function sabMsg(text,who="bot"){const d=document.createElement("div");
+  d.className="msg "+who;d.textContent=text;$("sabMsgs").appendChild(d);
+  $("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;return d;}
+const SUG={ar:["شنو هذا المشروع؟","منو النموذج الفائز وليش؟","شنو تنبؤ الخطوة الجاية؟","اشرح sMAPE","هل أكو موسمية ببياناتي؟","أكو نقاط شاذة؟"],
+en:["What is this project?","Which model won and why?","What is the next forecast?","Explain sMAPE","Is there seasonality in my data?","Any anomalies?"]};
+function renderSug(){$("sabSug").innerHTML=SUG[lang].map(s=>`<button type="button">${s}</button>`).join("");
+  $("sabSug").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>askSab(b.textContent)));}
+function localAnswer(q){const s=q.toLowerCase(),row=state.result&&state.result.rows[0]||null,y=state.values,{m}=settings();
+  const has=(...ws)=>ws.some(w=>s.includes(w));
+  const A=lang==="ar";
+  if(has("شنو هذا المشروع","ما هذا المشروع","what is this project","عن المشروع","about this project","شنو المشروع"))
+    return A?"أنا صابونة AI 🔴 وهذا استوديو التنبؤ بالسلاسل الزمنية من المبرمج مرتضى: ٨ نماذج حقيقية (هولت-وينترز، AR، انحدار اتجاه وموسمية وغيرها) تتنافس باختبار خلفي على بياناتك، والفائز يتنبأ بالمستقبل مع فترات ثقة. كل شي يشتغل بمتصفحك وبياناتك ما تطلع من جهازك."
+      :"I'm Sabouna AI 🔴 and this is the Time Series Forecasting Studio by Programmer Mortada: 8 real models (Holt-Winters, AR, trend+seasonality regression and more) compete in a backtest on your data, and the winner forecasts the future with confidence intervals. Everything runs in your browser; your data never leaves your device.";
+  if(has("كيف أستخدم","شلون أستخدم","how do i use","how to use","طريقة الاستخدام","استخدام المشروع"))
+    return A?"الصق سلسلتك (تاريخ وقيمة بكل سطر) أو ارفع CSV، اختر طول الموسم وأفق التنبؤ، وشاهد لوحة التحكم. راجع جدول النماذج والتفكيك والشواذ، ثم صدّر النتائج CSV أو JSON."
+      :"Paste your series (date and value per line) or upload a CSV, pick the season length and horizon, and watch the dashboard. Check the model table, decomposition and anomalies, then export CSV or JSON.";
+  if(has("smape","mase","mae","rmse","mape","مقاييس الخطأ","دقة النموذج","accuracy metric"))
+    return A?"sMAPE هو متوسط الخطأ النسبي المتماثل: يقيس كم يخطئ النموذج كنسبة من حجم القيم، على نقاط اختبار حقيقية لم يرها النموذج أثناء التدريب. كلما قلّ كان أفضل: تحت ١٠٪ ممتاز عادة، وفوق ٣٠٪ يعني بيانات صعبة أو نموذج غير مناسب."
+      :"sMAPE is the symmetric mean absolute percentage error: how far off the model is relative to the size of the values, measured on real test points it never saw in training. Lower is better: under 10% is usually excellent, above 30% means hard data or a poor model fit.";
+  if(has("فائز","أفضل نموذج","won","winner","best model")){
+    if(!row)return A?"بعد ما أكو بيانات كافية للمنافسة — الصق سلسلتك أولاً (٨ نقاط على الأقل).":"Not enough data yet — paste your series first (at least 8 points).";
+    return A?`الفائز هو «${t().modelNames[row.id]}» لأنه حقق أقل خطأ sMAPE ‏(${fmt(row.metrics.smape)}٪) على آخر ${state.result.hb} نقطة حقيقية لم يرها أثناء التدريب. معلماته: ${Object.entries(row.params).map(([k,v])=>k+"="+v).join("، ")||"بدون معلمات"}.`
+      :`The winner is "${t().modelNames[row.id]}" with the lowest sMAPE (${fmt(row.metrics.smape)}%) on the last ${state.result.hb} real points it never saw in training. Parameters: ${Object.entries(row.params).map(([k,v])=>k+"="+v).join(", ")||"none"}.`;}
+  if(has("تنبؤ الخطوة","التنبؤ القادم","شنو التنبؤ","next forecast","forecast value","قيمة التنبؤ")){
+    if(!row)return A?"حمّل بياناتك أولاً حتى أتنبأ لك برقم حقيقي.":"Load your data first so I can forecast a real number.";
+    const iv=intervals(row);
+    return A?`تنبؤ الخطوة الجاية (${futureLabel(1)}) هو ${fmt(iv[0].v)} بفترة ثقة ٨٠٪ بين ${fmt(iv[0].lo80)} و${fmt(iv[0].hi80)}. وبعد ${iv.length} خطوات يصل التنبؤ إلى ${fmt(iv[iv.length-1].v)}. تذكّر: الفترة تتسع كلما ابتعدنا لأن عدم اليقين يكبر.`
+      :`The next-step forecast (${futureLabel(1)}) is ${fmt(iv[0].v)} with an 80% interval of ${fmt(iv[0].lo80)} to ${fmt(iv[0].hi80)}. After ${iv.length} steps it reaches ${fmt(iv[iv.length-1].v)}. Remember: intervals widen further out because uncertainty grows.`;}
+  if(has("موسمي","season")){
+    const dec=decompose(y,m);
+    if(!dec)return A?"حتى أقيس الموسمية أحتاج موسمية مفعّلة ونقاطاً لا تقل عن ضعف طول الموسم.":"To measure seasonality I need seasonality enabled and at least twice the season length in points.";
+    return A?`قوة الموسمية في بياناتك ${fmt(dec.strength*100,0)}٪ (طول الموسم ${m}). ${dec.strength>0.6?"هذي موسمية قوية وواضحة — النماذج الموسمية مثل هولت-وينترز تناسبك.":dec.strength>0.3?"موسمية متوسطة موجودة فعلاً.":"الموسمية ضعيفة؛ الاتجاه والضجيج يغلبان."}`
+      :`Seasonality strength in your data is ${fmt(dec.strength*100,0)}% (season length ${m}). ${dec.strength>0.6?"That is strong, clear seasonality — seasonal models like Holt-Winters suit you.":dec.strength>0.3?"Moderate seasonality is really there.":"Seasonality is weak; trend and noise dominate."}`;}
+  if(has("شاذ","anomal","outlier")){
+    if(!row)return A?"حمّل بياناتك أولاً.":"Load your data first.";
+    const an=anomalies(y,row.fitted);
+    return an.length?(A?`وجدت ${an.length} نقطة شاذة: `+an.map(a=>`رقم ${a.i+1} بقيمة ${fmt(a.value)}`).join("، ")+". راجعها: قد تكون خطأ إدخال أو حدثاً حقيقياً مهماً."
+      :`I found ${an.length} anomalies: `+an.map(a=>`#${a.i+1} = ${fmt(a.value)}`).join(", ")+". Check them: data-entry errors or genuinely important events.")
+      :(A?"لا نقاط شاذة قوية — سلسلتك نظيفة نسبياً ✅":"No strong anomalies — your series is relatively clean ✅");}
+  if(has("لوحة","مؤشر","dashboard","indicator"))
+    return A?"لوحة التحكم تعرض: عدد نقاطك، النموذج الفائز وخطأه على بيانات لم يرها، تنبؤ الخطوة الجاية، الاتجاه العام لكل خطوة، قوة الموسمية، وعدد الشواذ — كلها محسوبة لحظياً من أرقامك."
+      :"The dashboard shows your point count, the winning model and its unseen-data error, the next-step forecast, overall trend per step, seasonality strength, and anomaly count — all computed live from your numbers.";
+  if(has("بياناتي","my data","كم نقطة","how many points")){
+    if(!y.length)return A?"بعد ما حمّلت بيانات.":"You have not loaded data yet.";
+    return A?`عندك ${y.length} نقطة: الأدنى ${fmt(Math.min(...y))}، الأعلى ${fmt(Math.max(...y))}، المتوسط ${fmt(mean(y))}، وآخر قيمة ${fmt(y[y.length-1])}.`
+      :`You have ${y.length} points: min ${fmt(Math.min(...y))}, max ${fmt(Math.max(...y))}, mean ${fmt(mean(y))}, last value ${fmt(y[y.length-1])}.`;}
+  if(has("منو سواك","من صنعك","who made","who created","مرتضى","mortada"))
+    return A?"صنعني وطوّرني المبرمج مرتضى 🔴":"I was made and developed by Programmer Mortada 🔴";
+  if(has("اسمك","your name","منو انت","who are you"))
+    return A?"أنا صابونة AI 🔴 مساعدك داخل هذا المشروع.":"I'm Sabouna AI 🔴, your assistant inside this project.";
+  if(has("تصدير","export","أصدّر","download forecast"))
+    return A?"من بطاقة جدول التنبؤ تكدر تصدّر CSV أو JSON أو تنسخ النتائج مباشرة.":"From the forecast table card you can export CSV or JSON, or copy the results directly.";
+  if(has("ارتباط ذاتي","acf","autocorrelation"))
+    return A?"الارتباط الذاتي ACF يقيس ارتباط قيمك بماضيها عند كل تأخير. عمود يتجاوز الخط المتقطع يعني ارتباطاً حقيقياً، وذروة عند طول الموسم (مثلاً ١٢ للبيانات الشهرية) دليل موسمية قوية."
+      :"Autocorrelation (ACF) measures how your values correlate with their past at each lag. A bar beyond the dashed line is a real correlation, and a peak at the season length (e.g. 12 for monthly data) signals strong seasonality.";
+  if(has("تفكيك","decomposition","اتجاه وموسمية"))
+    return A?"التفكيك يقسم سلسلتك إلى ثلاثة أجزاء حقيقية محسوبة: الاتجاه العام، النمط الموسمي المتكرر، والبقايا (الضجيج والشواذ). قوة الموسمية في اللوحة تلخّص كم من التذبذب تفسّره الموسمية."
+      :"Decomposition splits your series into three computed parts: overall trend, the repeating seasonal pattern, and residuals (noise and anomalies). Seasonality strength on the dashboard summarizes how much variation seasonality explains.";
+  if(has("فترة ثقة","فترات الثقة","confidence interval","٨٠٪","95%","٩٥٪"))
+    return A?"فترة الثقة هي نطاق عدم اليقين حول التنبؤ: فترة ٩٥٪ أوسع وأصدق للقرارات الحذرة، و٨٠٪ أضيق. تُحسب هنا من بقايا النموذج وخطأ اختباره الخلفي وتتسع كلما ابتعد الأفق — لا يوجد تنبؤ مؤكد."
+      :"A confidence interval is the uncertainty range around the forecast: 95% is wider and safer for cautious decisions, 80% is narrower. Here it is computed from model residuals and backtest error and widens with the horizon — no forecast is certain.";
+  if(has("اختبار خلفي","backtest","holdout"))
+    return A?`الاختبار الخلفي يحجب آخر ${state.result?state.result.hb:"—"} نقطة حقيقية عن النماذج أثناء التدريب ثم يختبرها عليها، فالفائز هو الأصدق على بيانات لم يرها — لا الأجمل على بياناته. الترتيب بـ${state.result?state.result.rankBy:"MASE"}.`
+      :`The backtest hides the last ${state.result?state.result.hb:"—"} real points from training, then tests on them, so the winner is the most honest on unseen data. Ranking is by ${state.result?state.result.rankBy:"MASE"}.`;
+  return null;}
+let sabBusy=false;
+async function askSab(q){q=(q||"").trim();if(!q||sabBusy)return;
+  sabMsg(q,"me");$("sabInput").value="";
+  const local=localAnswer(q);
+  if(local){sabMsg(local);return;}
+  sabBusy=true;
+  const think=sabMsg(lang==="ar"?"صابونة تفكّر… 🔴":"Sabouna is thinking… 🔴","think");
+  try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),25000);
+    const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+      method:"POST",headers:{"Content-Type":"application/json"},signal:ctl.signal,
+      body:JSON.stringify({message:q,project:"time-series-forecasting-studio",lang,history:sabHistory.slice(-10)})});
+    clearTimeout(to);const data=await res.json().catch(()=>({}));
+    think.remove();
+    if(res.ok&&data.reply){sabMsg(data.reply);
+      sabHistory.push({role:"user",content:q},{role:"assistant",content:data.reply});}
+    else sabMsg(data.error||(lang==="ar"?"خدمة صابونة العامة غير متاحة حالياً — لكن أكدر أجاوبك عن هذا المشروع وبياناتك الحالية. جرّب الأسئلة المقترحة 🔴":"Sabouna's general service is currently unavailable — but I can answer about this project and your current data. Try the suggested questions 🔴"));}
+  catch(e){think.remove();
+    sabMsg(lang==="ar"?"خدمة صابونة العامة غير متاحة حالياً — لكن أكدر أجاوبك عن هذا المشروع وبياناتك الحالية. جرّب الأسئلة المقترحة 🔴":"Sabouna's general service is currently unavailable — but I can answer about this project and your current data. Try the suggested questions 🔴");}
+  finally{sabBusy=false;}}
+function setSab(open){const p=$("sabPanel");p.classList.toggle("open",open);
+  $("sabBtn").setAttribute("aria-expanded",open?"true":"false");
+  if(open)$("sabInput").focus();}
+$("sabBtn").addEventListener("click",()=>{const p=$("sabPanel");setSab(!p.classList.contains("open"));
+  if(p.classList.contains("open")&&!$("sabMsgs").children.length)
+    sabMsg(lang==="ar"?"هلا بيك 🔴 أنا صابونة AI. اسألني عن المشروع، النموذج الفائز، أو بياناتك الحالية.":"Hi 🔴 I'm Sabouna AI. Ask me about the project, the winning model, or your current data.");});
+$("sabClose").addEventListener("click",()=>setSab(false));
+addEventListener("keydown",e=>{if(e.key==="Escape")setSab(false);});
+$("sabSend").addEventListener("click",()=>askSab($("sabInput").value));
+$("sabInput").addEventListener("keydown",e=>{if(e.key==="Enter")askSab($("sabInput").value);});
+const pupils=document.querySelectorAll(".pupil");
+function moveEyes(e){pupils.forEach(p=>{
+  const r=p.parentElement.getBoundingClientRect();
+  const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+  const d=Math.hypot(dx,dy)||1,mv=Math.min(3.4,d/40);
+  p.style.transform=`translate(calc(-50% + ${dx/d*mv}px),calc(-50% + ${dy/d*mv}px))`;});}
+addEventListener("pointermove",moveEyes);
+addEventListener("pointerdown",moveEyes);
+/* init */
+let visited=false;
+try{const saved=JSON.parse(store.get("tsfs-data")||"null");
+  if(saved&&Array.isArray(saved.values)){visited=true;
+    const vals=saved.values.filter(v=>typeof v==="number"&&isFinite(v));
+    if(vals.length===saved.values.length&&vals.length){
+      state.values=vals.slice(-20000);
+      state.labels=(Array.isArray(saved.labels)?saved.labels:[]).slice(-20000);
+      while(state.labels.length<state.values.length)state.labels.push(null);
+      state.isExample=!!saved.example;
+      $("dataIn").value=state.values.map((v,i)=>state.labels[i]?`${state.labels[i]}, ${v}`:v).join("\n");}}}
+catch(e){}
+applyLang();
+if(!visited&&!state.values.length){$("dataIn").value=EXAMPLE.map(([d,v])=>`${d}, ${v}`).join("\n");
+  setData(EXAMPLE.map(e=>e[0]),EXAMPLE.map(e=>e[1]),t().exLoaded,true);}
+</script>
+</body>
+</html>
