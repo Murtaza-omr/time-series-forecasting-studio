@@ -1,6 +1,6 @@
 # استوديو التنبؤ بالسلاسل الزمنية | Time Series Forecasting Studio
 
-**المبرمج مرتضى / Programmer Mortada** 🔴
+**المطور مرتضى / Developer Mortada** 🔴
 
 ## المعاينة الحية | Live Preview
 https://murtaza-omr.github.io/time-series-forecasting-studio/
@@ -43,4 +43,4 @@ Time-series forecasting tools like Prophet and Nixtla are everywhere in the US a
 5. Export the forecast as CSV or JSON, and ask Sabouna AI about any indicator.
 
 ## الاعتماد | Credit
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**

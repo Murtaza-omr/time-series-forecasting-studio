@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>استوديو التنبؤ بالسلاسل الزمنية | Time Series Forecasting Studio — المبرمج مرتضى</title>
-<meta name="description" content="تنبؤ حقيقي بالسلاسل الزمنية في المتصفح: 8 نماذج تتنافس باختبار خلفي، فترات ثقة، تفكيك موسمية، كشف شواذ. Real time-series forecasting in your browser by Programmer Mortada.">
+<title>استوديو التنبؤ بالسلاسل الزمنية | Time Series Forecasting Studio — المطور مرتضى</title>
+<meta name="description" content="تنبؤ حقيقي بالسلاسل الزمنية في المتصفح: 8 نماذج تتنافس باختبار خلفي، فترات ثقة، تفكيك موسمية، كشف شواذ. Real time-series forecasting in your browser by Developer Mortada.">
 <style>
 :root{--bg:#070b1a;--bg2:#0d1430;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.13);
 --txt:#eef2ff;--mut:#9fb0d8;--acc:#38e1c6;--acc2:#7c6cff;--acc3:#ff5d8f;--warn:#ffb84d;--bad:#ff6b6b;--ok:#3ddc97;
@@ -416,7 +416,7 @@ function runForecast(y,m,horizon,holdoutPct,enabled){
 
 const T={
 ar:{title:"استوديو التنبؤ بالسلاسل الزمنية",subtitle:"حتى ٨ نماذج تنبؤ حقيقية تتنافس على بياناتك باختبار خلفي صادق — مثل Prophet وNixtla المنتشرة بأمريكا وأوروبا، وبالعربي. كل الحسابات تجري في متصفحك على أرقامك الفعلية.",
-credit:"المبرمج مرتضى",dash:"لوحة التحكم — التنبؤ الحي",dashHint:"المؤشرات محسوبة لحظياً من بياناتك: الفائز يُختار بأقل MASE في الاختبار الخلفي (أو sMAPE عند تعذّره)، وفترات الثقة من بقايا النموذج الفعلية.",
+credit:"المطور مرتضى",dash:"لوحة التحكم — التنبؤ الحي",dashHint:"المؤشرات محسوبة لحظياً من بياناتك: الفائز يُختار بأقل MASE في الاختبار الخلفي (أو sMAPE عند تعذّره)، وفترات الثقة من بقايا النموذج الفعلية.",
 horizon:"أفق التنبؤ (خطوات)",season:"طول الموسم",sNone:"بدون موسمية",s4:"٤ — ربع سنوي",s7:"٧ — أسبوعي (يومي)",s12:"١٢ — سنوي (شهري)",s24:"٢٤ — يومي (ساعي)",s30:"٣٠ — شهري (يومي)",s52:"٥٢ — سنوي (أسبوعي)",
 holdout:"نسبة الاختبار الخلفي",showModel:"النموذج المعروض بالرسم",run:"▶ تشغيل التنبؤ",
 dataT:"بياناتك الحقيقية",dataHint:"الصق سلسلة زمنية: كل سطر «تاريخ, قيمة» أو قيمة فقط. أو ارفع ملف CSV. تحتاج ٨ نقاط على الأقل، وكلما زادت النقاط صار التنبؤ أصدق.",
@@ -426,7 +426,7 @@ modelsT:"منافسة النماذج — الاختبار الخلفي",modelsHi
 decompT:"تفكيك السلسلة: اتجاه + موسمية + بقايا",acfT:"الارتباط الذاتي (ACF)",acfHint:"إذا تجاوز عمودٌ حدّ الدلالة (الخط المتقطع) فالقيمة ترتبط بماضيها عند ذلك التأخير — ذروة عند طول الموسم تعني موسمية حقيقية.",
 anomT:"النقاط الشاذة",fcT:"جدول التنبؤ وفترات الثقة",fcHint:"فترات ٨٠٪ و٩٥٪ تقريبية من انحراف بقايا النموذج وتتسع مع الأفق — كلما ابتعدنا زاد عدم اليقين، وهذا صدقٌ لا ضعف.",
 copy:"نسخ النتائج",howT:"طريقة الاستخدام",logT:"سجل الأحداث",
-foot1:"مشروع حقيقي يعمل بالكامل في المتصفح — لا بيانات وهمية ولا نتائج مكتوبة سلفاً.",foot2:"Programmer Mortada",
+foot1:"مشروع حقيقي يعمل بالكامل في المتصفح — لا بيانات وهمية ولا نتائج مكتوبة سلفاً.",foot2:"Developer Mortada",
 sabName:"صابونة AI",sabSub:"اسألني عن المشروع وبياناتك الحالية",sabPh:"اكتب سؤالك…",send:"إرسال",
 kPoints:"عدد النقاط",kPointsN:"نقطة زمنية حقيقية",kBest:"النموذج الفائز",kBestN:"بأقل خطأ اختبار خلفي",kErr:"خطأ الفائز sMAPE",kErrN:"على نقاط لم يرها النموذج",
 kNext:"التنبؤ القادم",kNextN:"الخطوة التالية مباشرة",kTrend:"الاتجاه العام",kTrendN:"لكل خطوة زمنية",kSeas:"قوة الموسمية",kSeasN:"من التفكيك الفعلي",kAnom:"نقاط شاذة",kAnomN:"انحراف قوي عن النموذج",
@@ -462,7 +462,7 @@ fileErr:"تعذّرت قراءة الملف.",copyFail:"تعذّر النسخ ت
 tooMany:n=>`بياناتك ${n} نقطة — حُلّلت آخر ٢٠٠٠٠ نقطة فقط حتى لا يتجمد الهاتف.`,
 acfEmpty:"الارتباط الذاتي غير قابل للحساب هنا (بيانات ثابتة أو قليلة جداً)."},
 en:{title:"Time Series Forecasting Studio",subtitle:"Up to 8 real forecasting models compete on your data with an honest backtest — like Prophet and Nixtla, popular in the US and Europe, now in Arabic and English. Everything runs in your browser on your actual numbers.",
-credit:"Programmer Mortada",dash:"Dashboard — Live Forecast",dashHint:"Indicators are computed live from your data: the winner is picked by lowest backtest MASE (or sMAPE when MASE is unavailable), and confidence intervals come from the model's actual residuals.",
+credit:"Developer Mortada",dash:"Dashboard — Live Forecast",dashHint:"Indicators are computed live from your data: the winner is picked by lowest backtest MASE (or sMAPE when MASE is unavailable), and confidence intervals come from the model's actual residuals.",
 horizon:"Forecast horizon (steps)",season:"Season length",sNone:"No seasonality",s4:"4 — quarterly",s7:"7 — weekly (daily data)",s12:"12 — yearly (monthly data)",s24:"24 — daily (hourly data)",s30:"30 — monthly (daily data)",s52:"52 — yearly (weekly data)",
 holdout:"Backtest holdout",showModel:"Model shown on chart",run:"▶ Run forecast",
 dataT:"Your real data",dataHint:"Paste a time series: one \"date, value\" (or just value) per line, or upload a CSV. You need at least 8 points; more points means a more honest forecast.",
@@ -472,7 +472,7 @@ modelsT:"Model competition — backtest",modelsHint:"Each model trains on the fi
 decompT:"Decomposition: trend + seasonal + residual",acfT:"Autocorrelation (ACF)",acfHint:"A bar beyond the significance line (dashed) means values correlate with their past at that lag — a peak at the season length means real seasonality.",
 anomT:"Anomalous points",fcT:"Forecast table & intervals",fcHint:"80% and 95% intervals are approximated from residual deviation and widen with the horizon — further out means more uncertainty, and that is honesty, not weakness.",
 copy:"Copy results",howT:"How to use",logT:"Event log",
-foot1:"A real project running entirely in your browser — no fake data, no pre-written results.",foot2:"المبرمج مرتضى",
+foot1:"A real project running entirely in your browser — no fake data, no pre-written results.",foot2:"المطور مرتضى",
 sabName:"Sabouna AI",sabSub:"Ask me about the project and your current data",sabPh:"Type your question…",send:"Send",
 kPoints:"Data points",kPointsN:"real time points",kBest:"Winning model",kBestN:"lowest backtest error",kErr:"Winner sMAPE",kErrN:"on unseen points",
 kNext:"Next forecast",kNextN:"the immediate next step",kTrend:"Overall trend",kTrendN:"per time step",kSeas:"Seasonality strength",kSeasN:"from actual decomposition",kAnom:"Anomalies",kAnomN:"strong deviations from model",
@@ -800,8 +800,8 @@ function localAnswer(q){const s=q.toLowerCase(),row=state.result&&state.result.r
   const has=(...ws)=>ws.some(w=>s.includes(w));
   const A=lang==="ar";
   if(has("شنو هذا المشروع","ما هذا المشروع","what is this project","عن المشروع","about this project","شنو المشروع"))
-    return A?"أنا صابونة AI 🔴 وهذا استوديو التنبؤ بالسلاسل الزمنية من المبرمج مرتضى: ٨ نماذج حقيقية (هولت-وينترز، AR، انحدار اتجاه وموسمية وغيرها) تتنافس باختبار خلفي على بياناتك، والفائز يتنبأ بالمستقبل مع فترات ثقة. كل شي يشتغل بمتصفحك وبياناتك ما تطلع من جهازك."
-      :"I'm Sabouna AI 🔴 and this is the Time Series Forecasting Studio by Programmer Mortada: 8 real models (Holt-Winters, AR, trend+seasonality regression and more) compete in a backtest on your data, and the winner forecasts the future with confidence intervals. Everything runs in your browser; your data never leaves your device.";
+    return A?"أنا صابونة AI 🔴 وهذا استوديو التنبؤ بالسلاسل الزمنية من المطور مرتضى: ٨ نماذج حقيقية (هولت-وينترز، AR، انحدار اتجاه وموسمية وغيرها) تتنافس باختبار خلفي على بياناتك، والفائز يتنبأ بالمستقبل مع فترات ثقة. كل شي يشتغل بمتصفحك وبياناتك ما تطلع من جهازك."
+      :"I'm Sabouna AI 🔴 and this is the Time Series Forecasting Studio by Developer Mortada: 8 real models (Holt-Winters, AR, trend+seasonality regression and more) compete in a backtest on your data, and the winner forecasts the future with confidence intervals. Everything runs in your browser; your data never leaves your device.";
   if(has("كيف أستخدم","شلون أستخدم","how do i use","how to use","طريقة الاستخدام","استخدام المشروع"))
     return A?"الصق سلسلتك (تاريخ وقيمة بكل سطر) أو ارفع CSV، اختر طول الموسم وأفق التنبؤ، وشاهد لوحة التحكم. راجع جدول النماذج والتفكيك والشواذ، ثم صدّر النتائج CSV أو JSON."
       :"Paste your series (date and value per line) or upload a CSV, pick the season length and horizon, and watch the dashboard. Check the model table, decomposition and anomalies, then export CSV or JSON.";
@@ -836,7 +836,7 @@ function localAnswer(q){const s=q.toLowerCase(),row=state.result&&state.result.r
     return A?`عندك ${y.length} نقطة: الأدنى ${fmt(Math.min(...y))}، الأعلى ${fmt(Math.max(...y))}، المتوسط ${fmt(mean(y))}، وآخر قيمة ${fmt(y[y.length-1])}.`
       :`You have ${y.length} points: min ${fmt(Math.min(...y))}, max ${fmt(Math.max(...y))}, mean ${fmt(mean(y))}, last value ${fmt(y[y.length-1])}.`;}
   if(has("منو سواك","من صنعك","who made","who created","مرتضى","mortada"))
-    return A?"صنعني وطوّرني المبرمج مرتضى 🔴":"I was made and developed by Programmer Mortada 🔴";
+    return A?"صنعني وطوّرني المطور مرتضى 🔴":"I was made and developed by Developer Mortada 🔴";
   if(has("اسمك","your name","منو انت","who are you"))
     return A?"أنا صابونة AI 🔴 مساعدك داخل هذا المشروع.":"I'm Sabouna AI 🔴, your assistant inside this project.";
   if(has("تصدير","export","أصدّر","download forecast"))
